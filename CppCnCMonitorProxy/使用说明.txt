@@ -1,0 +1,211 @@
+﻿CppCnCMonitorProxy 使用说明
+==========================
+
+一、软件说明
+------------
+CppCnCMonitorProxy 是一个面向 CnCNet / GameSurge IRC 的 Mental Omega 大厅辅助客户端。
+程序启动后默认不会连接 CnCNet，只有在你输入 /cncnet 命令后才会进入大厅。
+
+主要用途：
+  - 查看当前缓存的房间列表
+  - 查询玩家在线状态和所在房间
+  - 记录并查询房间变化历史
+  - 按玩家ID、机器码或 IPv4 进行查询
+  - 标记关注对象并在其进入房间时提示
+  - 按 GAME R8 模板广播自定义房间状态
+
+
+二、启动和退出
+--------------
+启动程序后，可先输入：
+
+  /help
+
+查看本地命令。
+
+退出程序：
+
+  /quit
+
+
+三、进入 CnCNet
+---------------
+必须手动输入 /cncnet 命令后才会连接 CnCNet。
+
+命令格式：
+
+  /cncnet
+  /cncnet <nick>
+  /cncnet <nick> <ident>
+  /cncnet <nick> <ident> <invisible>
+
+说明：
+
+  /cncnet
+    使用随机玩家ID和随机机器码进入 CnCNet。
+
+  /cncnet <nick>
+    使用指定玩家ID进入 CnCNet，机器码随机生成。
+
+  /cncnet <nick> <ident>
+    使用指定玩家ID和机器码进入 CnCNet。
+
+  /cncnet <nick> <ident> <invisible>
+    只进入 #cncnet-mo-games 游戏房间频道，不进入 #cncnet-mo 公共聊天频道。
+
+示例：
+
+  /cncnet
+  /cncnet MyNick
+  /cncnet MyNick MO.114514
+  /cncnet MyNick MO.114514 invisible
+
+成功注册后会输出类似：
+
+  [CnCNet] 已成功注册并进入 #cncnet-mo-games。invisible=是
+
+
+四、常用查询命令
+----------------
+进入 CnCNet 后可使用以下命令。
+
+  /rooms
+    显示当前缓存的房间列表。
+
+  /ids
+    显示已记录的唯一 玩家ID + 机器码 + IPv4。
+
+  /changes [n]
+    显示最近 n 条房间变化，默认 50 条。
+
+  /online <value>
+  /where <value>
+  /find <value>
+    自动按 玩家ID / 机器码 / IPv4 查询是否在线。
+
+  /online nick <name>
+  /online machine <code>
+  /online ip <ipv4>
+    按指定类型查询在线状态。
+
+  /hosthistory <value>
+  /hosthistory nick <name>
+  /hosthistory machine <code>
+  /hosthistory ip <ipv4>
+    查询开房历史。
+
+  /roominfo <value>
+  /roominfo nick <name>
+  /roominfo machine <code>
+  /roominfo ip <ipv4>
+  /roominfo room <roomName>
+  /roominfo channel <channel>
+    查询房间信息。
+
+  /roomfind <value>
+    /roominfo <value> 的别名。
+
+
+五、房间广播命令
+----------------
+  /openroom [channel]
+  /hostroom [channel]
+    开启或加入自定义房间频道，并发送开房包。
+
+  /gamestatus <房间名>|<A,B,C,D,E,F,G,H>|<地图名字>|<模式名>
+    按固定 GAME R8 模板广播房间状态。
+
+  /gamestatus show
+    显示当前自定义 GAME R8 包。
+
+示例：
+
+  /openroom
+  /openroom #cncnet-mo-game123456
+  /gamestatus 房间名|A,B,C,D,E,F,G,H|地图名字|模式名
+
+
+六、标记提醒
+------------
+  /watch nick <name> [note]
+  /watch machine <code> [note]
+  /watch ip <ipv4> [note]
+    标记玩家ID、机器码或 IPv4。当匹配对象进入房间时提示。
+
+  /watch list
+    显示所有标记规则。
+
+  /watch remove <id>
+    删除指定标记规则。
+
+  /watch clear
+    清空所有标记规则。
+
+
+七、房间日志
+------------
+默认不自动写入房间日志。
+
+  /roomlog status
+    显示房间日志状态。
+
+  /roomlog on
+    启用自动写入 .log。
+
+  /roomlog off
+    关闭自动写入 .log。
+
+  /roomlog interval <seconds>
+    设置自动保存间隔，最小 5 秒。
+
+  /roomlog file <path>
+    设置房间日志文件路径。
+
+  /roomlog flush
+    立即追加待写入的房间日志，并跳过已写过的完全相同行。
+
+  /roomhistory <channel> <host> [file]
+    导出指定房间完整变化历史到 .log，并跳过已写过的行。
+
+
+八、其他命令
+------------
+  /saveids
+    立即保存身份记录 CSV。
+
+  /who
+    刷新 MO 频道的 WHO 在线信息。invisible 模式下只刷新游戏房间频道。
+
+  /msg <text>
+    向 #cncnet-mo 公共聊天频道发送聊天消息。
+
+  /raw <IRC command>
+    发送原始 IRC 命令行。仅建议了解 IRC 协议时使用。
+
+  /status
+    显示连接和缓存状态。
+
+  /quit
+    退出程序。
+
+
+九、生成文件
+------------
+程序运行时可能生成以下文件：
+
+  cncnet_identities.csv
+    记录观察到的玩家ID、机器码、IPv4/HostRaw、首次记录时间、最后记录时间和来源。
+
+  cncnet_room_changes.log
+    当前房间变化日志。默认关闭，启用 /roomlog on 后写入。
+
+  cncnet_room_history_archive.log
+    历史房间事件归档日志。
+
+
+十、注意事项
+------------
+1. 程序只有在输入 /cncnet 后才会连接 CnCNet / GameSurge IRC。
+2. invisible 只是不进入公共聊天频道，并不代表完全隐身。
+3. /raw 会直接发送 IRC 原始命令，请谨慎使用。
+4. 发布或分享程序目录前，如不希望包含历史记录，可删除 cncnet_identities.csv 和 .log 文件。
